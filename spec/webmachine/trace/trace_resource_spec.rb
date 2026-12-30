@@ -1,4 +1,5 @@
 require 'spec_helper'
+require 'json'
 
 describe Webmachine::Trace::TraceResource do
   include_context 'default resource'
@@ -24,7 +25,7 @@ describe Webmachine::Trace::TraceResource do
     end
 
     it 'preserves the traced data' do
-      treq, tres, decisions = encoded.map { |json| MultiJson.load(json) }
+      treq, tres, decisions = encoded.map { |json| JSON.parse(json) }
 
       expect(treq).to eq('method' => 'GET', 'path' => '/', 'headers' => {'x-foo' => payload}, 'body' => payload)
       expect(tres).to eq('code' => '200', 'headers' => {'x-bar' => payload}, 'body' => payload)
