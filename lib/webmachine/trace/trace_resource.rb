@@ -16,8 +16,10 @@ module Webmachine
       TRACELIST_ERB = File.expand_path('../static/tracelist.erb', __FILE__)
       TRACE_ERB = File.expand_path('../static/trace.erb', __FILE__)
 
-      # Characters that could terminate or alter the enclosing <script>
-      # element, mapped to their equivalent JSON unicode escapes.
+      # Characters escaped when embedding JSON in an inline <script> element.
+      # Escaping "<" prevents "</script" and "<!--" from being recognised by the
+      # HTML parser. ">" and "&" are escaped as a precaution, in case the output
+      # is ever parsed as XML or used in another HTML context.
       SCRIPT_ESCAPES = {
         '<' => '\u003c',
         '>' => '\u003e',
