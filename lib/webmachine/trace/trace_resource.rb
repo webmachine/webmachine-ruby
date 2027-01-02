@@ -16,6 +16,16 @@ module Webmachine
       TRACELIST_ERB = File.expand_path('../static/tracelist.erb', __FILE__)
       TRACE_ERB = File.expand_path('../static/trace.erb', __FILE__)
 
+      # Characters escaped when embedding JSON in an inline <script> element.
+      # Escaping "<" prevents "</script" and "<!--" from being recognised by the
+      # HTML parser. ">" and "&" are escaped as a precaution, in case the output
+      # is ever parsed as XML or used in another HTML context.
+      SCRIPT_ESCAPES = {
+        '<' => '\u003c',
+        '>' => '\u003e',
+        '&' => '\u0026'
+      }.freeze
+
       # The ERB template for the trace list
       def self.tracelist
         @@tracelist ||= ERB.new(File.read(TRACELIST_ERB))
@@ -95,7 +105,7 @@ module Webmachine
         tres = data.pop.dup
         treq.delete :type
         tres.delete :type
-        [MultiJson.dump(treq), MultiJson.dump(tres), MultiJson.dump(encode_decisions(data))]
+        [treq, tres, encode_decisions(data)].map { |value| json_for_script(value) }
       end
 
       def encode_decisions(decisions)
@@ -122,6 +132,13 @@ module Webmachine
             }
           end
         end
+      end
+
+      private
+
+      # Dumps JSON that is safe to embed in an inline <script> element.
+      def json_for_script(value)
+        MultiJson.dump(value).gsub(/[<>&]/, SCRIPT_ESCAPES)
       end
     end
   end
