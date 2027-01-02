@@ -108,11 +108,6 @@ module Webmachine
         [treq, tres, encode_decisions(data)].map { |value| json_for_script(value) }
       end
 
-      # Dumps JSON that is safe to embed in an inline <script> element.
-      def json_for_script(value)
-        MultiJson.dump(value).gsub(/[<>&]/, SCRIPT_ESCAPES)
-      end
-
       def encode_decisions(decisions)
         decisions.each_with_object([]) do |event, list|
           case event[:type]
@@ -137,6 +132,13 @@ module Webmachine
             }
           end
         end
+      end
+
+      private
+
+      # Dumps JSON that is safe to embed in an inline <script> element.
+      def json_for_script(value)
+        MultiJson.dump(value).gsub(/[<>&]/, SCRIPT_ESCAPES)
       end
     end
   end
